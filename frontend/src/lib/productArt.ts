@@ -17,8 +17,19 @@ export const productImages: Record<string, number> = {
   'neutrogena-hydro-boost-water-gel': require('../../assets/products/neutrogena-hydro-boost-water-gel.png'),
   'partner-face-oil': require('../../assets/products/partner-face-oil.png'),
   'paul-mitchell-super-skinny-serum': require('../../assets/products/paul-mitchell-super-skinny-serum.png'),
+  'the-ordinary-hyaluronic-acid-b5': require('../../assets/products/the-ordinary-hyaluronic-acid-b5.png'),
   'the-ordinary-glycolic-acid-toner': require('../../assets/products/the-ordinary-glycolic-acid-toner.png'),
   'tower-28-sos-gel-cleanser': require('../../assets/products/tower-28-sos-gel-cleanser.png'),
+};
+
+// Clean product shots (with brand marks) for the onboarding shelf picker.
+export const shelfImages: Record<string, number> = {
+  'bubble-cosmic-silk-toner': require('../../assets/shelf/bubble-cosmic-silk-toner.png'),
+  'cerave-daily-moisturizing-lotion': require('../../assets/shelf/cerave-daily-moisturizing-lotion.png'),
+  'garnier-deep-pore-wash': require('../../assets/shelf/garnier-deep-pore-wash.png'),
+  'glow-recipe-niacinamide-drops': require('../../assets/shelf/glow-recipe-niacinamide-drops.png'),
+  'the-ordinary-hyaluronic-acid-b5': require('../../assets/shelf/the-ordinary-hyaluronic-acid-b5.png'),
+  'tower-28-sos-gel-cleanser': require('../../assets/shelf/tower-28-sos-gel-cleanser.png'),
 };
 
 export const dermCabinetArt = require('../../assets/images/derm-cabinet.png');

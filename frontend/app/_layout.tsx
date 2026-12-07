@@ -20,7 +20,8 @@ function Root() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.mist }, animation: 'slide_from_right' }}>
         <Stack.Screen name="index" options={{ animation: 'fade' }} />
         <Stack.Screen name="auth" options={{ animation: 'fade', contentStyle: { backgroundColor: colors.sage } }} />
-        <Stack.Screen name="quiz" options={{ animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="quiz" options={{ animation: 'fade' }} />
+        <Stack.Screen name="shelf" options={{ animation: 'fade' }} />
         <Stack.Screen name="journey" options={{ animation: 'none' }} />
         <Stack.Screen name="cabinet" options={{ animation: 'none', contentStyle: { backgroundColor: colors.sage } }} />
         <Stack.Screen name="profile" options={{ animation: 'none' }} />

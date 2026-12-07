@@ -77,6 +77,9 @@ PRODUCTS = [
       ["Green Tea"], ["Clearer Skin", "Reduce Breakouts", "Prevent Acne"]),
     p("la-mer-uv-fluid-spf50", "La Mer", "The SPF 50 UV Protecting Fluid", "sunscreen", "Sunscreen", 2,
       "Lightweight daily sun protection, SPF 50.", [], ["Maintain Healthy Skin", "Even Out Skin Tone"]),
+    p("the-ordinary-hyaluronic-acid-b5", "The Ordinary", "Hyaluronic Acid 2% + B5", "serum", "HA Serum", 2,
+      "A water-light serum that pulls moisture into skin and supports the barrier.",
+      ["Hyaluronic Acid"], ["Hydrate Skin", "Reduce Flakiness", "Maintain Healthy Skin"], "30 ml"),
 ]
 
 

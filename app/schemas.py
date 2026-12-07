@@ -39,15 +39,86 @@ class MePatch(BaseModel):
 
 
 # ---------- quiz ----------
+SKIN_TYPES = ["Normal", "Oily", "Dry", "Sensitive"]
+CONCERNS = ["Acne", "Dryness", "Redness", "Excess oil", "Dark spots", "Uneven texture"]
+SENSITIVITY = ["Not sensitive", "Very sensitive", "Somewhat", "Not sure"]
+MAIN_GOALS = ["Clearer skin", "Even skin tone", "More hydration", "Healthier skin"]
+
+# onboarding answers -> the goal tags products are labelled with (drives recommendations)
+CONCERN_GOALS = {
+    "Acne": ["Reduce Breakouts", "Prevent Acne", "Clearer Skin"],
+    "Dryness": ["Hydrate Skin", "Reduce Flakiness"],
+    "Redness": ["Reduce Redness", "Soothe Sensitive Skin"],
+    "Excess oil": ["Clearer Skin", "Prevent Acne"],
+    "Dark spots": ["Even Out Skin Tone"],
+    "Uneven texture": ["Smooth Skin Texture"],
+}
+MAIN_GOAL_GOALS = {
+    "Clearer skin": ["Clearer Skin"],
+    "Even skin tone": ["Even Out Skin Tone"],
+    "More hydration": ["Hydrate Skin"],
+    "Healthier skin": ["Maintain Healthy Skin"],
+}
+SKIN_TYPE_GOALS = {"Dry": ["Hydrate Skin"], "Oily": ["Clearer Skin"], "Sensitive": ["Soothe Sensitive Skin"]}
+SENSITIVITY_GOALS = {"Very sensitive": ["Soothe Sensitive Skin"], "Somewhat": ["Soothe Sensitive Skin"]}
+
+
 class QuizOptions(BaseModel):
     goals: list[str]
     ingredients: list[str]
     feels: list[str]
+    skin_types: list[str] = SKIN_TYPES
+    concerns: list[str] = CONCERNS
+    sensitivity: list[str] = SENSITIVITY
+    main_goals: list[str] = MAIN_GOALS
 
 
 class PreferencesIn(BaseModel):
     goals: list[str] = []
     ingredients: list[str] = []
+    skin_type: str | None = None
+    concerns: list[str] = []
+    sensitivity: str | None = None
+    main_goal: str | None = None
+
+    @field_validator("skin_type")
+    @classmethod
+    def _st(cls, v):
+        if v is not None and v not in SKIN_TYPES:
+            raise ValueError(f"Unknown skin type: {v}")
+        return v
+
+    @field_validator("concerns")
+    @classmethod
+    def _c(cls, v: list[str]) -> list[str]:
+        bad = [x for x in v if x not in CONCERNS]
+        if bad:
+            raise ValueError(f"Unknown concerns: {', '.join(bad)}")
+        return list(dict.fromkeys(v))
+
+    @field_validator("sensitivity")
+    @classmethod
+    def _se(cls, v):
+        if v is not None and v not in SENSITIVITY:
+            raise ValueError(f"Unknown sensitivity: {v}")
+        return v
+
+    @field_validator("main_goal")
+    @classmethod
+    def _mg(cls, v):
+        if v is not None and v not in MAIN_GOALS:
+            raise ValueError(f"Unknown goal: {v}")
+        return v
+
+    def derived_goals(self) -> list[str]:
+        """Explicit goals plus the goal tags implied by the onboarding answers."""
+        out = list(self.goals)
+        out += MAIN_GOAL_GOALS.get(self.main_goal or "", [])
+        for c in self.concerns:
+            out += CONCERN_GOALS[c]
+        out += SKIN_TYPE_GOALS.get(self.skin_type or "", [])
+        out += SENSITIVITY_GOALS.get(self.sensitivity or "", [])
+        return list(dict.fromkeys(out))
 
     @field_validator("goals")
     @classmethod

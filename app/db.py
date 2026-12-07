@@ -66,6 +66,10 @@ class Preferences(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("profiles.id", ondelete="CASCADE"), primary_key=True)
     goals: Mapped[list] = mapped_column(JSONType, default=list)
     ingredients: Mapped[list] = mapped_column(JSONType, default=list)
+    skin_type: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    concerns: Mapped[list] = mapped_column(JSONType, default=list, server_default="[]")
+    sensitivity: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    main_goal: Mapped[str | None] = mapped_column(String(30), nullable=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
 

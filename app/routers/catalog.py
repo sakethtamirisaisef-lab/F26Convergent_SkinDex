@@ -19,18 +19,24 @@ def quiz_options():
 @router.get("/preferences", response_model=PreferencesOut, tags=["skin quiz"])
 def get_preferences(user: Profile = Depends(current_user), db: Session = Depends(get_db)):
     p = db.get(Preferences, user.id)
-    return PreferencesOut() if p is None else PreferencesOut(goals=p.goals, ingredients=p.ingredients,
-                                                             updated_at=p.updated_at)
+    return PreferencesOut() if p is None else _out(p)
+
+
+def _out(p: Preferences) -> PreferencesOut:
+    return PreferencesOut(goals=p.goals, ingredients=p.ingredients, skin_type=p.skin_type,
+                          concerns=p.concerns or [], sensitivity=p.sensitivity, main_goal=p.main_goal,
+                          updated_at=p.updated_at)
 
 
 @router.put("/preferences", response_model=PreferencesOut, tags=["skin quiz"])
 def save_preferences(body: PreferencesIn, user: Profile = Depends(current_user), db: Session = Depends(get_db)):
     p = db.get(Preferences, user.id) or Preferences(user_id=user.id)
-    p.goals, p.ingredients = body.goals, body.ingredients
+    p.goals, p.ingredients = body.derived_goals(), body.ingredients
+    p.skin_type, p.concerns, p.sensitivity, p.main_goal = body.skin_type, body.concerns, body.sensitivity, body.main_goal
     db.add(p)
     db.commit()
     db.refresh(p)
-    return PreferencesOut(goals=p.goals, ingredients=p.ingredients, updated_at=p.updated_at)
+    return _out(p)
 
 
 # ---------- products ----------

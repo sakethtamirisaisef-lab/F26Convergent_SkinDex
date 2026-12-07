@@ -67,7 +67,10 @@ export type Entry = {
 };
 export type Progress = { total_checkins: number; leaves: number; checkins_this_leaf: number; leaf_every: number;
   current_streak_days: number; longest_streak_days: number; checked_in_today: boolean };
-export type Preferences = { goals: string[]; ingredients: string[]; updated_at: string | null };
+export type Preferences = {
+  goals: string[]; ingredients: string[]; updated_at: string | null;
+  skin_type?: string | null; concerns?: string[]; sensitivity?: string | null; main_goal?: string | null;
+};
 export type QuizOptions = { goals: string[]; ingredients: string[]; feels: string[] };
 
 export function todayISO(d = new Date()) {
