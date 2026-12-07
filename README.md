@@ -1,4 +1,16 @@
-# Skindex API
+# Skindex
+
+This repo holds the whole Skindex product:
+
+| Folder | What it is |
+| --- | --- |
+| `/` (this level) | **Backend API**: FastAPI + PostgreSQL (Supabase). Render deploys from here. Details below. |
+| `frontend/` | **Mobile app**: React Native + Expo. See `frontend/README.md` to run it. |
+| `docs/` | Pitch material: tech appendix slides, ML pipeline diagram, feature screens. |
+
+---
+
+# Skindex API (backend)
 
 Backend for the Skindex React Native app. FastAPI on Render, Postgres and photo storage on Supabase, sign-in handled by Supabase Auth, and the dermatologist-trained skin model running on every check-in.
 
@@ -37,6 +49,8 @@ echo "SUPABASE_JWT_SECRET=dev-secret" >> .env      # lets you mint local test lo
 python scripts/make_dev_model.py models/dev && echo "MODEL_DIR=models/dev" >> .env
 uvicorn app.main:app --reload
 ```
+
+To test from the phone app, start it with `--host 0.0.0.0` and set `PUBLIC_BASE_URL` to your computer's Wi-Fi address (see the app's README). The app can sign in through `/v1/dev/login` while `SUPABASE_JWT_SECRET` is set; that route is never available in production.
 
 Open http://localhost:8000/docs. Get a test login with `python scripts/dev_token.py you@example.com`, click Authorize in the docs page, and paste the token. Without `DATABASE_URL` it uses a local SQLite file; set it to a Postgres URL and run `alembic upgrade head` to use Postgres.
 
@@ -108,7 +122,15 @@ All routes except products, quiz options and health need the bearer token. Full 
 | `GET/PATCH/DELETE /v1/entries/{id}` | one check-in, including its `analysis` |
 | `GET /v1/progress` | totals, aloe leaves, streaks |
 | `GET /v1/admin/training-export` | consented photos as Label Studio tasks, no personal info (admins only) |
+| `GET /v1/entries/{a}/compare/{b}` | what changed between two check-ins, routine changes, what to expect |
+| `/v1/community/*` | join (`PUT /me`), `nearby`, `connections` + `messages`, `circles` + posts, `report`, leave (`DELETE /me`) |
 | `GET /v1/health` | database, storage and model status |
+
+## Community and comparisons
+
+**Community** is opt-in. Members choose a supported city; the server stores the city center plus a random 0.6–3 km offset picked once, so no pin can lead to a home, and distances are rounded. Messages only flow over accepted connections, and anyone can block or report. In development, each city gets ten clearly labeled demo members (and some circle posts) so the map isn't empty; they're switched off when `SKINDEX_ENV=production` or `DEMO_COMMUNITY=false`.
+
+**Comparisons** diff the two days' model scores, feel and products, and add plain-language expectations for any new product. Set `ANTHROPIC_API_KEY` (and optionally `ANTHROPIC_MODEL`) to have Claude look at both photos and write the summary; otherwise a built-in summary is used. Sending photos to an AI provider needs that provider covered by a BAA before real patients.
 
 ## Privacy and data handling
 

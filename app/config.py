@@ -64,6 +64,12 @@ class Settings:
     # ML model: a folder holding model.onnx + model.json (see README)
     model_dir: str = field(default_factory=lambda: _env("MODEL_DIR"))
 
+    # optional AI narrative for day-to-day comparisons (Claude). Leave blank to use the built-in summary.
+    anthropic_api_key: str = field(default_factory=lambda: _env("ANTHROPIC_API_KEY"))
+    anthropic_model: str = field(default_factory=lambda: _env("ANTHROPIC_MODEL", "claude-sonnet-5-5"))
+    # fills the community map with clearly-labelled demo members (never enabled in production)
+    demo_community: bool = field(default_factory=lambda: _env("DEMO_COMMUNITY", "true").lower() in {"1", "true", "yes"})
+
     cors_origins: list[str] = field(default_factory=lambda: _list("CORS_ORIGINS"))
     admin_user_ids: list[str] = field(default_factory=lambda: _list("ADMIN_USER_IDS"))
 

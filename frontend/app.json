@@ -1,0 +1,65 @@
+{
+  "expo": {
+    "name": "Skindex",
+    "slug": "skindex",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.skindex.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Skindex uses the camera for your daily skin check-in photo.",
+        "NSPhotoLibraryUsageDescription": "Choose a photo for your skin check-in."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#698c7d",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.skindex.app"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-secure-store",
+      "expo-image",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#eef1eb",
+          "image": "./assets/images/logo.png",
+          "imageWidth": 220
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Skindex uses the camera for your daily skin check-in photo.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose a photo for your skin check-in."
+        }
+      ]
+    ],
+    "scheme": "skindex",
+    "backgroundColor": "#698c7d",
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

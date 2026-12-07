@@ -1,89 +1,103 @@
-"""Starter product catalog. Replace with real partner data before launch.
+"""The Derm Cabinet catalog: the products shown in the cabinet artwork, shelf by shelf.
 
-Run `python -m app.seed` after migrations to (re)load it; it upserts by slug, so it's safe to rerun.
+Copy here is starter text. Confirm names, sizes, descriptions and ingredients with each
+brand or partner dermatologist before launch. Runs on every startup (upsert by slug), so
+editing this file and redeploying updates the catalog. Products no longer listed here stay
+in the database (old check-ins may reference them) but are hidden from the cabinet.
+
+Run by hand with:  python -m app.seed
 """
 from sqlalchemy.orm import Session
 
 from .db import Product, SessionLocal
 
+
+def p(slug, brand, name, category, short_name, shelf, description, key_ingredients=(), goals=(), size=""):
+    return dict(slug=slug, brand=brand, name=name, category=category, short_name=short_name, shelf=shelf,
+                description=description, key_ingredients=list(key_ingredients), goals=list(goals), size=size,
+                featured=True)
+
+
 PRODUCTS = [
-    dict(slug="cerave-daily-moisturizing-lotion", brand="CeraVe", name="Daily Moisturizing Lotion",
-         category="moisturizer", short_name="Moisturizer", size="12 fl oz / 355 mL", shelf=0,
-         description="Lightweight, oil-free body and face lotion with three essential ceramides that "
-                     "helps restore the skin's protective barrier.",
-         key_ingredients=["Ceramides", "Hyaluronic Acid"],
-         goals=["Hydrate Skin", "Maintain Healthy Skin", "Reduce Flakiness", "Soothe Sensitive Skin"]),
-    dict(slug="cetaphil-gentle-skin-cleanser", brand="Cetaphil", name="Gentle Skin Cleanser",
-         category="cleanser", short_name="Gentle Cleanser", size="16 fl oz / 473 mL", shelf=0,
-         description="Soap-free, fragrance-free daily cleanser for sensitive skin.",
-         key_ingredients=["Niacinamide"],
-         goals=["Soothe Sensitive Skin", "Maintain Healthy Skin"]),
-    dict(slug="aquaphor-healing-ointment", brand="Aquaphor", name="Healing Ointment",
-         category="ointment", short_name="Ointment", size="1.75 oz", shelf=0,
-         description="Occlusive ointment for very dry, cracked or irritated patches.",
-         key_ingredients=[], goals=["Reduce Flakiness", "Hydrate Skin"]),
-    dict(slug="the-ordinary-niacinamide-zinc", brand="The Ordinary", name="Niacinamide 10% + Zinc 1%",
-         category="serum", short_name="Niacinamide Serum", size="30 mL", shelf=0,
-         description="Water-based serum aimed at blemishes and visible oil.",
-         key_ingredients=["Niacinamide"],
-         goals=["Clearer Skin", "Reduce Breakouts", "Prevent Acne", "Smooth Skin Texture"]),
-    dict(slug="the-ordinary-hyaluronic-acid-b5", brand="The Ordinary", name="Hyaluronic Acid 2% + B5",
-         category="serum", short_name="Hydrating Serum", size="30 mL", shelf=1,
-         description="Hydration serum layered under moisturizer.",
-         key_ingredients=["Hyaluronic Acid"], goals=["Hydrate Skin", "Maintain Healthy Skin"]),
-    dict(slug="cerave-renewing-sa-cleanser", brand="CeraVe", name="Renewing SA Cleanser",
-         category="cleanser", short_name="Exfoliating Cleanser", size="8 fl oz / 237 mL", shelf=1,
-         description="Exfoliating cleanser for rough, bumpy texture.",
-         key_ingredients=["Salicylic Acid", "Ceramides", "Hyaluronic Acid"],
-         goals=["Smooth Skin Texture", "Reduce Breakouts", "Clearer Skin"]),
-    dict(slug="lrp-toleriane-double-repair", brand="La Roche-Posay", name="Toleriane Double Repair Face Moisturizer",
-         category="moisturizer", short_name="Face Moisturizer", size="2.5 fl oz / 75 mL", shelf=1,
-         description="Barrier-repair face moisturizer for sensitive skin.",
-         key_ingredients=["Ceramides", "Niacinamide"],
-         goals=["Soothe Sensitive Skin", "Hydrate Skin", "Reduce Redness"]),
-    dict(slug="eltamd-uv-clear-spf46", brand="EltaMD", name="UV Clear Broad-Spectrum SPF 46",
-         category="sunscreen", short_name="Sunscreen", size="1.7 oz", shelf=1,
-         description="Mineral-based facial sunscreen often recommended for acne-prone and rosacea-prone skin.",
-         key_ingredients=["Zinc Oxide", "Niacinamide", "Lactic Acid"],
-         goals=["Reduce Redness", "Maintain Healthy Skin", "Even Out Skin Tone"]),
-    dict(slug="the-ordinary-retinol-0-5", brand="The Ordinary", name="Retinol 0.5% in Squalane",
-         category="serum", short_name="Retinol", size="30 mL", shelf=2,
-         description="Night-time retinoid serum. Start a few nights a week.",
-         key_ingredients=["Retinol"],
-         goals=["Minimize Wrinkles", "Smooth Skin Texture", "Improve Skin Firmness"]),
-    dict(slug="paulas-choice-bha-exfoliant", brand="Paula's Choice", name="Skin Perfecting 2% BHA Liquid Exfoliant",
-         category="exfoliant", short_name="BHA Exfoliant", size="4 fl oz / 118 mL", shelf=2,
-         description="Leave-on exfoliant for clogged pores and blackheads.",
-         key_ingredients=["Salicylic Acid"],
-         goals=["Clearer Skin", "Reduce Breakouts", "Prevent Acne", "Smooth Skin Texture"]),
-    dict(slug="vitamin-c-serum", brand="TruSkin", name="Vitamin C Facial Serum",
-         category="serum", short_name="Vitamin C Serum", size="1 fl oz / 30 mL", shelf=2,
-         description="Morning antioxidant serum.",
-         key_ingredients=["Vitamin C", "Hyaluronic Acid", "Aloe Vera"],
-         goals=["Even Out Skin Tone", "Maintain Healthy Skin"]),
-    dict(slug="peptide-firming-cream", brand="Skindex Partner", name="Peptide Firming Cream",
-         category="moisturizer", short_name="Peptide Cream", size="1.7 oz", shelf=2,
-         description="Placeholder partner product: richer night cream with peptides.",
-         key_ingredients=["Peptides", "Ceramides"],
-         goals=["Improve Skin Firmness", "Minimize Wrinkles", "Hydrate Skin"]),
+    # ---- top shelf ----
+    p("cerave-daily-moisturizing-lotion", "CeraVe", "Daily Moisturizing Lotion", "moisturizer", "Body and Face Lotion", 0,
+      "A lightweight, oil-free moisturizer with three essential ceramides that locks in skin's moisture and helps "
+      "restore the skin's protective barrier.",
+      ["Ceramides", "Hyaluronic Acid"],
+      ["Hydrate Skin", "Maintain Healthy Skin", "Reduce Flakiness", "Soothe Sensitive Skin"], "12 fl oz / 355 mL"),
+    p("aquaphor-healing-ointment", "Aquaphor", "Healing Ointment", "ointment", "Advanced Therapy", 0,
+      "A protective ointment for very dry, cracked or irritated skin.",
+      ["Petrolatum", "Panthenol", "Glycerin"], ["Reduce Flakiness", "Hydrate Skin"]),
+    p("herbivore-green-magic", "Herbivore", "Green Magic", "serum", "Soothing Serum", 0,
+      "A calming serum for stressed, sensitive skin.",
+      ["Ceramides", "Cucumber"], ["Soothe Sensitive Skin", "Reduce Redness", "Hydrate Skin"]),
+    p("the-ordinary-glycolic-acid-toner", "The Ordinary", "Glycolic Acid 7% Exfoliating Toner", "toner", "Exfoliating Toner", 0,
+      "An exfoliating toner for smoother, more even-looking skin. Best used in the evening.",
+      ["Glycolic Acid"], ["Smooth Skin Texture", "Even Out Skin Tone", "Clearer Skin"]),
+    p("glow-recipe-watermelon-toner", "Glow Recipe", "Watermelon Glow PHA + BHA Pore-Tight Toner", "toner", "Pore-Tight Toner", 0,
+      "A gentle exfoliating toner for the look of smaller pores and smoother skin.",
+      ["Watermelon Extract", "PHA", "BHA"], ["Clearer Skin", "Smooth Skin Texture", "Reduce Breakouts"]),
+    p("partner-face-oil", "Skindex Partner", "Nourishing Face Oil", "oil", "Face Oil", 0,
+      "Placeholder for a partner product. Replace with the real product's details.",
+      [], ["Hydrate Skin", "Reduce Flakiness"]),
+    # ---- middle shelf ----
+    p("paul-mitchell-super-skinny-serum", "Paul Mitchell", "Super Skinny Serum", "haircare", "Smoothing Serum", 1,
+      "A smoothing serum for frizz-prone hair.", [], []),
+    p("neutrogena-hydro-boost-serum", "Neutrogena", "Hydro Boost Hydrating Serum", "serum", "Hydrating Serum", 1,
+      "A lightweight serum that gives skin an instant boost of hydration.",
+      ["Hyaluronic Acid"], ["Hydrate Skin", "Maintain Healthy Skin"]),
+    p("neutrogena-hydro-boost-water-gel", "Neutrogena", "Hydro Boost Water Gel", "moisturizer", "Gel Moisturizer", 1,
+      "An oil-free gel moisturizer that absorbs quickly.",
+      ["Hyaluronic Acid"], ["Hydrate Skin", "Maintain Healthy Skin"]),
+    p("bubble-cosmic-silk-toner", "Bubble", "Cosmic Silk Hydrating Milky Toner", "toner", "Milky Toner", 1,
+      "A hydrating milky toner that preps skin for the rest of your routine.",
+      [], ["Hydrate Skin", "Soothe Sensitive Skin"]),
+    p("drunk-elephant-b-goldi-drops", "Drunk Elephant", "B-Goldi Bright Drops", "serum", "Bright Drops", 1,
+      "Brightening drops for a more even-looking skin tone.",
+      ["Niacinamide"], ["Even Out Skin Tone", "Maintain Healthy Skin"]),
+    p("cetaphil-gentle-skin-cleanser", "Cetaphil", "Gentle Skin Cleanser", "cleanser", "Gentle Cleanser", 1,
+      "A soap-free, fragrance-free daily cleanser for sensitive skin.",
+      ["Niacinamide", "Panthenol", "Glycerin"], ["Soothe Sensitive Skin", "Maintain Healthy Skin"], "16 fl oz / 473 mL"),
+    # ---- bottom shelf ----
+    p("tower-28-sos-gel-cleanser", "Tower 28", "Daily Balancing Gel Cleanser", "cleanser", "SOS Gel Cleanser", 2,
+      "A gentle daily cleanser with the power to do everything you want aka easily remove makeup, SPF, oils, and dirt, "
+      "without burning eyes or leaving skin tight.",
+      ["Water", "Niacinamide", "Aloe Barbadensis Leaf Juice"],
+      ["Soothe Sensitive Skin", "Clearer Skin", "Maintain Healthy Skin"], "5 fl oz / 150 mL"),
+    p("glow-recipe-niacinamide-drops", "Glow Recipe", "Watermelon Glow Niacinamide Drops", "serum", "Niacinamide Drops", 2,
+      "Lightweight glow drops for a dewy, even-looking complexion.",
+      ["Niacinamide", "Watermelon Extract"], ["Even Out Skin Tone", "Hydrate Skin"]),
+    p("circe-phytofacial", "Circē", "PhytoFacial", "treatment", "PhytoFacial", 2,
+      "Partner product. Add the brand's description and ingredients.", [], []),
+    p("byoma-hydrating-serum", "BYOMA", "Hydrating Serum", "serum", "Hydrating Serum", 2,
+      "A barrier-friendly serum for plump, hydrated-looking skin.",
+      ["Hyaluronic Acid"], ["Hydrate Skin", "Maintain Healthy Skin"]),
+    p("garnier-deep-pore-wash", "Garnier SkinActive", "Deep Pore Wash with Green Tea", "cleanser", "Pore Wash", 2,
+      "A cleansing gel for oily, congested skin.",
+      ["Green Tea"], ["Clearer Skin", "Reduce Breakouts", "Prevent Acne"]),
+    p("la-mer-uv-fluid-spf50", "La Mer", "The SPF 50 UV Protecting Fluid", "sunscreen", "Sunscreen", 2,
+      "Lightweight daily sun protection, SPF 50.", [], ["Maintain Healthy Skin", "Even Out Skin Tone"]),
 ]
 
 
 def seed(db: Session) -> int:
-    n = 0
+    added = 0
+    slugs = {d["slug"] for d in PRODUCTS}
     for data in PRODUCTS:
         prod = db.query(Product).filter_by(slug=data["slug"]).one_or_none()
         if prod is None:
             db.add(Product(**data))
-            n += 1
+            added += 1
         else:
             for k, v in data.items():
                 setattr(prod, k, v)
+    for old in db.query(Product).filter(Product.slug.notin_(slugs)):
+        old.featured = False
     db.commit()
-    return n
+    return added
 
 
 if __name__ == "__main__":
     with SessionLocal() as db:
-        added = seed(db)
-    print(f"Seeded {added} new products ({len(PRODUCTS)} total in catalog).")
+        n = seed(db)
+    print(f"Catalog updated: {n} new, {len(PRODUCTS)} in the Derm Cabinet.")

@@ -16,6 +16,7 @@ from ..config import settings
 from ..db import Analysis, Entry, Product, Profile, get_db
 from ..imaging import BadImage, process
 from ..ml.analyzer import get_analyzer
+from ..ml.compare import compare as compare_entries
 from ..ml.pipeline import run_analysis
 from ..schemas import FEELS, AnalysisOut, EntryOut, EntryPage, EntryPatch, ProductOut, Progress
 from ..storage import StorageError, get_storage
@@ -147,6 +148,15 @@ def create_entry(
     if analyzer:
         background.add_task(run_analysis, entry_id, img.image)
     return _out([entry])[0]
+
+
+@router.get("/entries/{entry_id}/compare/{other_id}")
+def compare(entry_id: uuid.UUID, other_id: uuid.UUID, user: Profile = Depends(current_user), db: Session = Depends(get_db)):
+    """What changed between two of your check-ins, with realistic expectations for new products."""
+    a, b = _owned(db, user, entry_id), _owned(db, user, other_id)
+    if a.id == b.id:
+        raise HTTPException(422, "Pick a different day to compare with.")
+    return compare_entries(a, b)
 
 
 @router.get("/entries/{entry_id}", response_model=EntryOut)

@@ -13,9 +13,9 @@ from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy import inspect, text
 
 from .config import settings
-from .db import Base, Product, SessionLocal, engine
+from .db import Base, SessionLocal, engine
 from .ml.analyzer import get_analyzer
-from .routers import admin, catalog, dev, entries, me
+from .routers import admin, catalog, community, dev, entries, me
 from .seed import seed
 from .storage import LocalStorage, get_storage
 
@@ -29,8 +29,7 @@ async def lifespan(_: FastAPI):
         Base.metadata.create_all(engine)  # quick local runs; Postgres uses Alembic migrations
     if inspect(engine).has_table("products"):
         with SessionLocal() as db:
-            if db.query(Product).count() == 0:
-                seed(db)
+            seed(db)  # upsert, so catalog edits in seed.py go live on the next deploy
     try:
         a = get_analyzer()
         log.info("skin model: %s", a.version if a else "not configured (analyses will be 'skipped')")
@@ -97,5 +96,6 @@ app.include_router(me.router)
 app.include_router(catalog.router)
 app.include_router(entries.router)
 app.include_router(admin.router)
+app.include_router(community.router)
 if settings.env != "production" and settings.supabase_jwt_secret:
     app.include_router(dev.router)
